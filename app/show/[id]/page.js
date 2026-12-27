@@ -6,6 +6,7 @@ import {
   getAllShows,
   getClips,
   getCustomerClips,
+  getRecommendations,
   resolveShowClips,
   resolveShowCustomerClips,
 } from '../../../lib/data';
@@ -109,11 +110,15 @@ export default async function ShowPage({ params }) {
   const heroImage = show.mainImg || formats[0]?.image;
 
   const trailers = show.video?.trailers || [];
-  const [clipsLibrary, customerClipsLibrary, allShows] = await Promise.all([
+  const [clipsLibrary, customerClipsLibrary, allShows, allRecs] = await Promise.all([
     getClips(),
     getCustomerClips(),
     getAllShows(),
+    getRecommendations(),
   ]);
+  const showReviews = Array.isArray(show.recommendationIds)
+    ? show.recommendationIds.map((rid) => allRecs?.[rid]).filter(Boolean)
+    : [];
   const clips = resolveShowClips(show, clipsLibrary);
   const customerClips = resolveShowCustomerClips(show, customerClipsLibrary);
 
@@ -133,7 +138,7 @@ export default async function ShowPage({ params }) {
   return (
     <main className="div_presentation">
       <JsonLd data={buildBreadcrumbJsonLd(breadcrumbs)} />
-      <JsonLd data={buildShowJsonLd(show)} />
+      <JsonLd data={buildShowJsonLd(show, showReviews)} />
 
       <Breadcrumbs items={breadcrumbs} />
 

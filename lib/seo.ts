@@ -65,10 +65,24 @@ export function buildOrganizationJsonLd() {
           'תיאטרון בובות',
           'בובותרפיה',
           'הצגות ילדים',
+          'הצגה ליום השואה',
+          'הצגות והרצאות לבני נוער',
           'סדנאות לגננות ומורות',
           'מופעים לגיל השלישי',
+          'הכנה לכיתה א׳',
           'חינוך רגשי חברתי',
         ],
+        hasOfferCatalog: {
+          '@type': 'OfferCatalog',
+          name: 'הצגות תיאטרון בובות וסדנאות בובותרפיה — תיאטרונית',
+          itemListElement: [
+            { '@type': 'Offer', itemOffered: { '@type': 'Service', name: 'הצגות תיאטרון בובות לילדים (גנים ובתי ספר יסודיים)' } },
+            { '@type': 'Offer', itemOffered: { '@type': 'Service', name: 'הצגות והרצאות לבני נוער, אולפנות ותיכונים' } },
+            { '@type': 'Offer', itemOffered: { '@type': 'Service', name: 'מופעים והצגות לגיל השלישי, בתי אבות ומרכזי יום' } },
+            { '@type': 'Offer', itemOffered: { '@type': 'Service', name: 'הצגה מרגשת ליום השואה — חוהל׳ה משואה לתקומה' } },
+            { '@type': 'Offer', itemOffered: { '@type': 'Service', name: 'סדנאות בובותרפיה והשתלמויות לגננות, מורות והורים' } },
+          ],
+        },
       },
       {
         '@type': 'WebSite',
@@ -100,17 +114,32 @@ export function buildBreadcrumbJsonLd(items: BreadcrumbItem[]) {
   };
 }
 
-export function buildShowJsonLd(show: {
-  id: string;
-  title?: string;
-  description?: string;
-  mainImg?: string;
-  audience?: string;
-  kind?: string;
-  presentationFormats?: Array<{ image?: string }>;
-}) {
+export function buildShowJsonLd(
+  show: {
+    id: string;
+    title?: string;
+    description?: string;
+    mainImg?: string;
+    audience?: string;
+    kind?: string;
+    presentationFormats?: Array<{ image?: string }>;
+  },
+  reviews: Array<{
+    recommenderName?: string;
+    content?: string;
+  }> = [],
+) {
   const image = show.mainImg || show.presentationFormats?.[0]?.image || `${SITE_URL}${DEFAULT_OG_IMAGE}`;
   const fullImage = image.startsWith('http') ? image : `${SITE_URL}${image}`;
+  const validReviews = reviews
+    .filter((r) => r?.content && r?.recommenderName)
+    .slice(0, 5)
+    .map((r) => ({
+      '@type': 'Review',
+      author: { '@type': 'Person', name: r.recommenderName },
+      reviewBody: stripHtmlAndClamp(r.content, 300),
+    }));
+
   return {
     '@context': 'https://schema.org',
     '@type': 'Service',
@@ -130,6 +159,7 @@ export function buildShowJsonLd(show: {
           },
         }
       : {}),
+    ...(validReviews.length > 0 ? { review: validReviews } : {}),
   };
 }
 
