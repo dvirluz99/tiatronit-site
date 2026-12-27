@@ -48,8 +48,8 @@
   --c-link-hover:  var(--c-primary-700);
 
   /* ——— Typography ——— */
-  --font-sans:  "Heebo", "Assistant", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-serif: "Frank Ruhl Libre", "David Libre", Georgia, "Times New Roman", serif;
+  --font-sans:  var(--font-heebo), "Heebo", "Assistant", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-serif: var(--font-frank), "Frank Ruhl Libre", "David Libre", Georgia, "Times New Roman", serif;
 
   /* Fluid type scale (clamp for smooth min→max across viewports) */
   --fs-xs:   clamp(0.78rem, 0.76rem + 0.10vw, 0.84rem);

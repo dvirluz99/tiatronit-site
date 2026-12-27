@@ -1,10 +1,15 @@
+import { SITE_URL } from '../lib/seo';
+
 export default function robots() {
   return {
-    rules: {
-      userAgent: '*',
-      allow: '/',
-      disallow: '/private/', // דוגמה, אם תרצה לחסום משהו בעתיד
-    },
-    sitemap: 'https://www.ronitluz.co.il/sitemap.xml',
-  }
+    rules: [
+      {
+        userAgent: '*',
+        allow: '/',
+        disallow: ['/admin/', '/api/', '/private/'],
+      },
+    ],
+    sitemap: `${SITE_URL}/sitemap.xml`,
+    host: SITE_URL,
+  };
 }

@@ -1,34 +1,39 @@
-'use client'; // חובה! זה אומר ל-Next.js שהקובץ הזה רץ בדפדפן
+'use client';
 
 import { useEffect } from 'react';
-import { Fancybox } from "@fancyapps/ui";
-import "@fancyapps/ui/dist/fancybox/fancybox.css"; // הייבוא של ה-CSS של הספרייה
+import { Fancybox } from '@fancyapps/ui';
+import '@fancyapps/ui/dist/fancybox/fancybox.css';
 
-export default function Gallery({ images }) {
-  
-  // הפעלה של Fancybox ברגע שהגלריה מופיעה על המסך
+export default function Gallery({ images, title = 'גלריית תיאטרונית' }) {
   useEffect(() => {
-    Fancybox.bind("[data-fancybox]", {
-      // כאן אפשר להוסיף הגדרות אם רוצים
+    Fancybox.bind('[data-fancybox="gallery"]', {
+      loop: true,
     });
 
-    // ניקוי כשהרכיב יוצא מהמסך (חשוב ב-React!)
     return () => {
       Fancybox.destroy();
     };
   }, []);
 
+  if (!Array.isArray(images) || images.length === 0) return null;
+
   return (
-    <>
     <div className="gallery-grid">
-
-        {images.map((src, index) => (
-            <a key={index} href={src} data-fancybox="gallery">
-                <img src={src} alt={`תמונה ${index + 1}`} />
-            </a>
-        ))}
+      {images.map((src, index) => (
+        <a
+          key={`${src}-${index}`}
+          href={src}
+          data-fancybox="gallery"
+          aria-label={`הגדלת תמונה ${index + 1} מתוך ${title}`}
+        >
+          <img
+            src={src}
+            alt={`${title} — תמונה ${index + 1}`}
+            loading="lazy"
+            decoding="async"
+          />
+        </a>
+      ))}
     </div>
-    </>
   );
-
 }

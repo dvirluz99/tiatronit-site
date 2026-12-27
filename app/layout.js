@@ -1,3 +1,4 @@
+import { Heebo, Frank_Ruhl_Libre } from 'next/font/google';
 import './styles/tokens.css';
 import './styles/base.css';
 import './styles/header.css';
@@ -8,62 +9,125 @@ import './styles/footer.css';
 import './styles/carousel.css';
 import Header from '../components/Header.js';
 import Footer from '../components/Footer.js';
-import { getHomePageStructure, getAllShows } from '../lib/data';
+import FloatingWhatsApp from '../components/FloatingWhatsApp.js';
+import JsonLd from '../components/JsonLd.js';
+import { getHomePageStructure, getAllShows, getAllCategories } from '../lib/data';
+import {
+  SITE_URL,
+  SITE_NAME,
+  SITE_BRAND,
+  DEFAULT_DESCRIPTION,
+  DEFAULT_OG_IMAGE,
+  buildOrganizationJsonLd,
+} from '../lib/seo';
+
+const heebo = Heebo({
+  subsets: ['hebrew', 'latin'],
+  weight: ['300', '400', '500', '600', '700', '800', '900'],
+  variable: '--font-heebo',
+  display: 'swap',
+});
+
+const frankRuhlLibre = Frank_Ruhl_Libre({
+  subsets: ['hebrew', 'latin'],
+  weight: ['400', '500', '700', '900'],
+  variable: '--font-frank',
+  display: 'swap',
+});
 
 export const metadata = {
-
-  metadataBase: new URL('https://www.ronitluz.co.il'), // הכתובת של האתר שלך (או localhost בפיתוח)
-  
-  title: 'תיאטרונית',
-  description: 'תיאטרון בובות רגשי חברתי - רונית לוז',
-  alternates: {
-    canonical: './',
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: 'תיאטרונית | רונית לוז — תיאטרון בובות רגשי-חברתי ובובותרפיה',
+    template: '%s | תיאטרונית — רונית לוז',
   },
-  
+  description: DEFAULT_DESCRIPTION,
+  keywords: [
+    'תיאטרונית',
+    'רונית לוז',
+    'תיאטרון בובות',
+    'בובותרפיה',
+    'בובהתרפיה',
+    'הצגות ילדים',
+    'הצגות בובות לילדים',
+    'הצגות לגיל השלישי',
+    'הצגות לבני נוער',
+    'סדנאות לגננות ומורות',
+    'סדנאות הורים',
+    'תיאטרון רגשי חברתי',
+  ],
+  authors: [{ name: 'רונית לוז', url: `${SITE_URL}/about` }],
+  creator: 'רונית לוז',
+  publisher: SITE_BRAND,
   icons: {
-    icon: '/icon.jpg'
+    icon: '/icon.jpg',
+    apple: '/icon.jpg',
   },
   verification: {
-    google: "hbe7WTCRBWSeMHA68wKCQfUyPmqk6B7iMYFtnRpUWZg",
+    google: 'hbe7WTCRBWSeMHA68wKCQfUyPmqk6B7iMYFtnRpUWZg',
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+      'max-video-preview': -1,
+    },
   },
   openGraph: {
-    title: 'תיאטרונית | בובותרפיה רגשית-חברתית',
-    description: 'חוויה ייחודית של תיאטרון בובות, סדנאות והצגות לכל הגילאים. רונית לוז.',
-    url: 'https://www.ronitluz.co.il', // או הדומיין הפרטי שלך
-    siteName: 'תיאטרונית',
+    title: 'תיאטרונית | בובותרפיה ותיאטרון בובות רגשי-חברתי — רונית לוז',
+    description: DEFAULT_DESCRIPTION,
+    url: SITE_URL,
+    siteName: SITE_NAME,
     images: [
       {
-        url: '/logo2.jpeg', // הנתיב ללוגו האמיתי של האתר בתיקיית public
+        url: DEFAULT_OG_IMAGE,
         width: 2048,
         height: 1548,
-        alt: 'רונית לוז, בובותרפיה',
+        alt: 'תיאטרונית — רונית לוז, תיאטרון בובות ובובותרפיה',
       },
     ],
     locale: 'he_IL',
     type: 'website',
   },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'תיאטרונית | רונית לוז — תיאטרון בובות רגשי-חברתי',
+    description: DEFAULT_DESCRIPTION,
+    images: [DEFAULT_OG_IMAGE],
+  },
 };
 
 export default async function RootLayout({ children }) {
+  const [homePageStructure, showData, categories] = await Promise.all([
+    getHomePageStructure(),
+    getAllShows(),
+    getAllCategories(),
+  ]);
 
-  const homePageStructure = await getHomePageStructure();
-  const showData = await getAllShows();
   return (
-    <html lang="he" dir="rtl">
+    <html lang="he" dir="rtl" className={`${heebo.variable} ${frankRuhlLibre.variable}`}>
       <head>
-        {/* קישורים לפונטים ולאייקונים כמו בקובץ המקורי */}
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="true" />
-        <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800;900&family=Frank+Ruhl+Libre:wght@400;500;700;900&family=Varela+Round&display=swap" rel="stylesheet" />
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+        <link
+          rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+        />
       </head>
       <body>
-        <Header homePageStructure={homePageStructure} showData={showData}/>
-        
-        {/* ה-children זה בעצם העמוד הספציפי שאנחנו נמצאים בו (דף הבית, אודות וכו') */}
+        <JsonLd data={buildOrganizationJsonLd()} />
+        <Header
+          homePageStructure={homePageStructure}
+          showData={showData}
+          categories={categories}
+        />
+
         {children}
-        
+
         <Footer />
+        <FloatingWhatsApp />
       </body>
     </html>
   );

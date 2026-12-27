@@ -1,46 +1,50 @@
-// import { showData, homePageStructure } from '../data/presentations';
-import { getHomePageStructure, getAllShows } from '../lib/data';
+import { getAllShows, getAllCategories, getRecommendations } from '../lib/data';
+import { SITE_URL } from '../lib/seo';
+
+export const revalidate = 3600;
 
 export default async function sitemap() {
+  const [showsData, categoriesData, recommendationsData] = await Promise.all([
+    getAllShows(),
+    getAllCategories(),
+    getRecommendations(),
+  ]);
 
-  const homePageStructure = await getHomePageStructure();
-  const showData = await getAllShows();
-  const baseUrl = 'https://www.ronitluz.co.il'; 
-  
-  // תיקון: יצירת תאריך בפורמט פשוט שגוגל אוהב (YYYY-MM-DD)
   const currentDate = new Date().toISOString().split('T')[0];
 
-  // 2. דפים סטטיים
   const staticRoutes = [
-    '',
-    '/about',
-    '/contact',
-    '/testimonials',
-  ].map((route) => ({
-    url: `${baseUrl}${route}`,
-    lastModified: currentDate, // שימוש בתאריך הנקי
-    changeFrequency: 'monthly',
-    priority: route === '' ? 1 : 0.8,
+    { path: '', priority: 1.0, changeFrequency: 'weekly' },
+    { path: '/about', priority: 0.85, changeFrequency: 'monthly' },
+    { path: '/puppets', priority: 0.85, changeFrequency: 'monthly' },
+    { path: '/testimonials', priority: 0.8, changeFrequency: 'weekly' },
+    { path: '/contact', priority: 0.8, changeFrequency: 'monthly' },
+  ].map(({ path, priority, changeFrequency }) => ({
+    url: `${SITE_URL}${path}`,
+    lastModified: currentDate,
+    changeFrequency,
+    priority,
   }));
 
-  // 3. הצגות
-  const showsRoutes = Object.values(showData).map((show) => ({
-    // encodeURIComponent מבטיח שאם יש רווח או עברית ב-ID, זה לא ישבור את הקובץ
-    url: `${baseUrl}/show/${encodeURIComponent(show.id)}`,
+  const showRoutes = Object.values(showsData || {}).map((show) => ({
+    url: `${SITE_URL}/show/${encodeURIComponent(show.id)}`,
     lastModified: currentDate,
     changeFrequency: 'weekly',
-    priority: 0.9,
+    priority: show.priority === 'featured' ? 0.95 : 0.9,
   }));
 
-  // 4. אוספים
-  const collectionsRoutes = homePageStructure
-    .filter((item) => item.type === 'collection')
-    .map((collection) => ({
-      url: `${baseUrl}/collection/${encodeURIComponent(collection.id)}`,
-      lastModified: currentDate,
-      changeFrequency: 'monthly',
-      priority: 0.8,
-    }));
+  const categoryRoutes = Object.values(categoriesData || {}).map((category) => ({
+    url: `${SITE_URL}/category/${encodeURIComponent(category.id)}`,
+    lastModified: currentDate,
+    changeFrequency: 'weekly',
+    priority: 0.85,
+  }));
 
-  return [...staticRoutes, ...showsRoutes, ...collectionsRoutes];
+  const recommendationRoutes = Object.values(recommendationsData || {}).map((rec) => ({
+    url: `${SITE_URL}/recommendation/${encodeURIComponent(rec.id)}`,
+    lastModified: currentDate,
+    changeFrequency: 'monthly',
+    priority: 0.6,
+  }));
+
+  return [...staticRoutes, ...categoryRoutes, ...showRoutes, ...recommendationRoutes];
 }

@@ -1,16 +1,15 @@
-// Legacy route /collection/[id] — the site now uses /category/[id] for
-// multi-show grouping pages. Anything that lands here after the architecture
-// migration is redirected. Kept around so external / indexed links keep
-// working during transition.
+// Legacy route /collection/[id] — permanently redirects (308) to /category/[id]
+// or /show/[id] so Google transfers link equity cleanly and drops legacy URLs.
 
-import { redirect } from 'next/navigation';
+import { permanentRedirect, notFound } from 'next/navigation';
 import { getAllShows, getAllCategories } from '../../../lib/data';
 import { collection, getDocs } from 'firebase/firestore';
 import { db } from '../../../lib/firebase';
 
-// Legacy collections_v2 still exists as an immutable backup of the pre-refactor
-// state — read from it here only to resolve old `type: 'single'` cards back to
-// their underlying show.
+export const metadata = {
+  robots: { index: false, follow: true },
+};
+
 async function legacyLookup(id) {
   try {
     const snap = await getDocs(collection(db, 'collections_v2'));
@@ -28,20 +27,16 @@ export default async function CollectionRedirect({ params }) {
 
   const [categories, shows] = await Promise.all([getAllCategories(), getAllShows()]);
 
-  if (categories[id]) redirect(`/category/${id}`);
-  if (shows[id]) redirect(`/show/${id}`);
+  if (categories[id]) permanentRedirect(`/category/${id}`);
+  if (shows[id]) permanentRedirect(`/show/${id}`);
 
   const legacy = await legacyLookup(id);
   if (legacy) {
-    if (legacy.type === 'collection') redirect(`/category/${id}`);
+    if (legacy.type === 'collection') permanentRedirect(`/category/${id}`);
     if (legacy.type === 'single' && legacy.linkedShowId) {
-      redirect(`/show/${legacy.linkedShowId}`);
+      permanentRedirect(`/show/${legacy.linkedShowId}`);
     }
   }
 
-  return (
-    <main className="continer_main_for_home">
-      <p style={{ textAlign: 'center', marginTop: '3rem' }}>הדף לא נמצא</p>
-    </main>
-  );
+  notFound();
 }

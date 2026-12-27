@@ -4,11 +4,7 @@
 
 .section {
   position: relative;
-  width: 100vw;
-  left: 50%;
-  right: 50%;
-  margin-left: -50vw;
-  margin-right: -50vw;
+  width: 100%;
   padding: clamp(2rem, 3vw + 1rem, 3.5rem) 0;
   background:
     linear-gradient(180deg, transparent 0%, var(--c-bg-subtle) 12%, var(--c-bg-subtle) 88%, transparent 100%);

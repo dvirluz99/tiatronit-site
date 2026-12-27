@@ -1,66 +1,147 @@
 import Link from 'next/link';
+import { notFound } from 'next/navigation';
 import {
   getRecommendations,
   getAllShows,
+  getAllCategories,
   getHomePageStructure,
   linkedTargetTitle,
 } from '../../../lib/data';
 import { plainTextToHtml } from '../../../lib/recommendationContent';
 import ScrollReveal from '../../../components/ScrollReveal';
 import RecommendationShareButton from '../../../components/RecommendationShareButton';
+import Breadcrumbs from '../../../components/Breadcrumbs';
+import JsonLd from '../../../components/JsonLd';
+import {
+  DEFAULT_OG_IMAGE,
+  stripHtmlAndClamp,
+  buildBreadcrumbJsonLd,
+} from '../../../lib/seo';
+
+export async function generateStaticParams() {
+  const recommendations = await getRecommendations();
+  return Object.keys(recommendations || {}).map((id) => ({ id }));
+}
+
+export async function generateMetadata({ params }) {
+  const { id } = await params;
+  const [recommendationsData, shows, categories] = await Promise.all([
+    getRecommendations(),
+    getAllShows(),
+    getAllCategories(),
+  ]);
+
+  const canonical = `/recommendation/${encodeURIComponent(id)}`;
+
+  if (id.startsWith('rec') && recommendationsData[id]) {
+    const rec = recommendationsData[id];
+    const targetTitle = linkedTargetTitle(rec.linkedTarget, shows, categories);
+    const title = rec.recommenderName
+      ? `המלצה מאת ${rec.recommenderName}${targetTitle ? ` — ${targetTitle}` : ''}`
+      : 'המלצה על תיאטרונית';
+    const description =
+      stripHtmlAndClamp(rec.content, 158) ||
+      'קראו המלצה חמה על הצגות תיאטרון הבובות והסדנאות של תיאטרונית — רונית לוז.';
+
+    return {
+      title,
+      description,
+      alternates: { canonical },
+      openGraph: {
+        title: `${title} | תיאטרונית`,
+        description,
+        url: canonical,
+        images: [rec.recommenderImage || DEFAULT_OG_IMAGE],
+      },
+      twitter: {
+        card: 'summary_large_image',
+        title: `${title} | תיאטרונית`,
+        description,
+        images: [rec.recommenderImage || DEFAULT_OG_IMAGE],
+      },
+    };
+  }
+
+  const target = shows[id] || categories[id];
+  if (target) {
+    const title = `המלצות על ${target.title}`;
+    const description = `קראו המלצות חמות מלקוחות ומוסדות על ${target.title} מבית תיאטרונית — רונית לוז.`;
+    return {
+      title,
+      description,
+      alternates: { canonical },
+      openGraph: {
+        title: `${title} | תיאטרונית`,
+        description,
+        url: canonical,
+        images: [target.mainImg || DEFAULT_OG_IMAGE],
+      },
+    };
+  }
+
+  return {
+    title: 'המלצה לא נמצאה',
+    robots: { index: false, follow: true },
+  };
+}
 
 export default async function RecommendationsPage({ params }) {
   const { id } = await params;
 
-  const [recommendationsData, shows, homePageStructure] = await Promise.all([
+  const [recommendationsData, shows, categories, homePageStructure] = await Promise.all([
     getRecommendations(),
     getAllShows(),
+    getAllCategories(),
     getHomePageStructure(),
   ]);
 
-  const collectionsById = Object.fromEntries(homePageStructure.map((c) => [c.id, c]));
+  const collectionsById = {
+    ...Object.fromEntries(homePageStructure.map((c) => [c.id, c])),
+    ...categories,
+  };
 
-  // The page renders in two modes:
-  //   - single: id like "rec5" → show that one recommendation only, with a
-  //     share button so the URL can be sent to a customer.
-  //   - list: id is a show or category → show every recommendation linked to
-  //     it. Each card becomes a Link to /recommendation/<rec.id> so the
-  //     individual permalink is one click away.
   let relevant = [];
   let mode = 'list';
+  let pageTitle = 'המלצות חמות';
 
   if (id.startsWith('rec')) {
-    if (recommendationsData[id]) relevant.push(recommendationsData[id]);
+    if (recommendationsData[id]) {
+      relevant.push(recommendationsData[id]);
+      pageTitle = recommendationsData[id].recommenderName
+        ? `המלצה מאת ${recommendationsData[id].recommenderName}`
+        : 'המלצה';
+    }
     mode = 'single';
   } else if (shows[id] && shows[id].recommendationIds) {
     relevant = shows[id].recommendationIds
       .map((recId) => recommendationsData[recId])
       .filter(Boolean);
+    pageTitle = `המלצות על ${shows[id].title}`;
   } else if (collectionsById[id] && collectionsById[id].recommendationIds) {
     relevant = collectionsById[id].recommendationIds
       .map((recId) => recommendationsData[recId])
       .filter(Boolean);
+    pageTitle = `המלצות על ${collectionsById[id].title}`;
   }
 
   if (relevant.length === 0) {
-    return (
-      <main className="continer_main_for_home">
-        <div style={{ textAlign: 'center', marginTop: '50px' }}>
-          <h2>לא נמצאו המלצות</h2>
-          <Link href="/" style={{ color: 'blue', textDecoration: 'underline' }}>
-            חזרה לדף הבית
-          </Link>
-        </div>
-      </main>
-    );
+    notFound();
   }
+
+  const breadcrumbs = [
+    { name: 'דף הבית', href: '/' },
+    { name: 'המלצות', href: '/testimonials' },
+    { name: pageTitle, href: `/recommendation/${id}` },
+  ];
 
   return (
     <main>
+      <JsonLd data={buildBreadcrumbJsonLd(breadcrumbs)} />
       <div className="recommendation-page-wrapper">
+        <Breadcrumbs items={breadcrumbs} />
 
-        <ScrollReveal variant="fade" as="h2" className="recommendation-header">
-          {mode === 'single' ? 'המלצה' : 'המלצות חמות'}
+        <ScrollReveal immediate variant="fade" as="h1" className="recommendation-header">
+          {pageTitle}
         </ScrollReveal>
 
         {mode === 'single' && (
@@ -72,6 +153,13 @@ export default async function RecommendationsPage({ params }) {
         <div className="recommendations-list-container">
           {relevant.map((rec, index) => {
             const title = linkedTargetTitle(rec.linkedTarget, shows, collectionsById);
+            const targetHref =
+              rec.linkedTarget?.kind === 'show' && shows[rec.linkedTarget.id]
+                ? `/show/${rec.linkedTarget.id}`
+                : rec.linkedTarget?.kind === 'collection' && categories[rec.linkedTarget.id]
+                  ? `/category/${rec.linkedTarget.id}`
+                  : null;
+
             const cardClass = `recommendation-card-full${
               mode === 'list' ? ' recommendation-card-full--clickable' : ''
             }`;
@@ -83,7 +171,9 @@ export default async function RecommendationsPage({ params }) {
                     <img
                       className="rec-avatar"
                       src={rec.recommenderImage}
-                      alt={rec.recommenderName || ''}
+                      alt={rec.recommenderName || 'תמונת ממליץ'}
+                      loading="lazy"
+                      decoding="async"
                     />
                   )}
                   <span className="rec-role">
@@ -108,7 +198,13 @@ export default async function RecommendationsPage({ params }) {
                 {title && (
                   <div className="rec-footer">
                     <strong>מתייחס ל-</strong>
-                    {title}
+                    {mode === 'single' && targetHref ? (
+                      <Link href={targetHref} className="rec-footer-link">
+                        {title}
+                      </Link>
+                    ) : (
+                      title
+                    )}
                   </div>
                 )}
               </>
@@ -135,10 +231,10 @@ export default async function RecommendationsPage({ params }) {
 
             return (
               <ScrollReveal
+                immediate
                 key={rec.id}
                 as="article"
                 className={cardClass}
-                delay={Math.min(index * 80, 320)}
               >
                 {cardInner}
               </ScrollReveal>
@@ -151,7 +247,6 @@ export default async function RecommendationsPage({ params }) {
             להזמנת הצגה / סדנא
           </Link>
         </div>
-
       </div>
     </main>
   );

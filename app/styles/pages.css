@@ -12,29 +12,38 @@
   text-align: center;
 }
 
+.contact-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-3);
+  margin-top: var(--sp-4);
+  margin-bottom: var(--sp-10);
+}
+
+.contact-page-container h1,
 .contact-page-container h2 {
   font-family: var(--font-serif);
   font-size: var(--fs-3xl);
   color: var(--c-primary-900);
-  margin-bottom: var(--sp-3);
-  font-weight: var(--fw-bold);
+  margin: 0;
+  font-weight: var(--fw-black);
   letter-spacing: var(--ls-tight);
   line-height: var(--lh-tight);
 }
 
+.contact-header p,
 .contact-page-container > p {
   font-size: var(--fs-lg);
   line-height: var(--lh-relaxed);
-  margin-bottom: var(--sp-10);
+  margin: 0 auto;
   color: var(--c-text-muted);
   max-width: 52ch;
-  margin-left: auto;
-  margin-right: auto;
 }
 
 .contact-options-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
   gap: var(--sp-5);
 }
 
@@ -69,6 +78,7 @@
   margin-bottom: var(--sp-2);
 }
 
+.contact-card h2,
 .contact-card h3 {
   font-family: var(--font-serif);
   font-size: var(--fs-lg);
@@ -83,12 +93,29 @@
   margin: 0;
 }
 
+.contact-card-detail {
+  margin-top: var(--sp-2);
+  padding: 0.25rem 0.75rem;
+  border-radius: var(--r-pill);
+  background: var(--c-bg);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  color: var(--c-primary-800);
+  direction: ltr;
+}
+
 /* Keep brand colors for the icons + titles */
 .contact-card.whatsapp i,
+.contact-card.whatsapp h2,
 .contact-card.whatsapp h3 { color: #1FB560; }
+.contact-card.phone i,
+.contact-card.phone h2,
+.contact-card.phone h3    { color: var(--c-primary-600); }
 .contact-card.email i,
+.contact-card.email h2,
 .contact-card.email h3    { color: #CE4B3F; }
 .contact-card.facebook i,
+.contact-card.facebook h2,
 .contact-card.facebook h3 { color: #1869DB; }
 
 /* ——— About page ——— */
@@ -207,6 +234,7 @@
   border-top: 1px dashed var(--c-border);
 }
 
+.testimonials-section h2,
 .testimonials-section h3 {
   font-family: var(--font-serif);
   text-align: center;
@@ -218,6 +246,7 @@
   line-height: var(--lh-tight);
 }
 
+.testimonials-section h2::after,
 .testimonials-section h3::after {
   content: '';
   display: block;
@@ -529,6 +558,61 @@
 
 .rec-footer strong {
   color: var(--c-primary-900);
+}
+
+.rec-footer-link {
+  color: var(--c-primary-700);
+  font-weight: var(--fw-semibold);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.rec-footer-link:hover {
+  color: var(--c-accent-600);
+}
+
+/* ——— 404 Not Found page ——— */
+.not-found-page {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: clamp(4rem, 8vw, 7rem) var(--content-pad);
+  text-align: center;
+}
+
+.not-found-card {
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-xl);
+  padding: clamp(2rem, 4vw, 3.5rem);
+  box-shadow: var(--shadow-md);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-4);
+}
+
+.not-found-title {
+  font-family: var(--font-serif);
+  font-size: var(--fs-3xl);
+  font-weight: var(--fw-black);
+  color: var(--c-primary-900);
+  margin: 0;
+}
+
+.not-found-text {
+  font-size: var(--fs-lg);
+  color: var(--c-text-muted);
+  line-height: var(--lh-relaxed);
+  max-width: 44ch;
+  margin: 0;
+}
+
+.not-found-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--sp-3);
+  margin-top: var(--sp-3);
 }
 
 /* ——— Big CTA button (reused on testimonials + recommendation) ——— */

@@ -114,6 +114,13 @@ p, h1, h2, h3, h4, h5, h6, li, figcaption {
   transform: none;
 }
 
+/* ——— Breadcrumbs wrapper for full-bleed pages ——— */
+.breadcrumbs-shell {
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: var(--sp-6) var(--content-pad) 0;
+}
+
 /* ——— Mobile base ——— */
 @media (max-width: 768px) {
   body {
@@ -123,7 +130,7 @@ p, h1, h2, h3, h4, h5, h6, li, figcaption {
   }
   main {
     flex: 1 0 auto;
-    padding: var(--sp-4) var(--sp-2);
+    padding: 0;
   }
   footer {
     flex-shrink: 0;

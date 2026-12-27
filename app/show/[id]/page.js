@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import Image from 'next/image';
+import { notFound } from 'next/navigation';
 import {
   getShowById,
   getAllShows,
@@ -10,6 +11,14 @@ import {
 } from '../../../lib/data';
 import dynamic from 'next/dynamic';
 import ScrollReveal from '../../../components/ScrollReveal';
+import Breadcrumbs from '../../../components/Breadcrumbs';
+import JsonLd from '../../../components/JsonLd';
+import {
+  DEFAULT_OG_IMAGE,
+  stripHtmlAndClamp,
+  buildBreadcrumbJsonLd,
+  buildShowJsonLd,
+} from '../../../lib/seo';
 
 const Gallery = dynamic(() => import('../../../components/Gallery'));
 const ShowRecommendations = dynamic(() => import('../../../components/ShowRecommendations'));
@@ -26,16 +35,50 @@ export async function generateMetadata({ params }) {
   const { id } = await params;
   const show = await getShowById(id);
 
-  if (!show) return { title: 'הצגה לא נמצאה' };
+  if (!show) {
+    return {
+      title: 'הצגה לא נמצאה',
+      robots: { index: false, follow: true },
+    };
+  }
 
-  const title = show.title || 'הצגה';
-  const description = show.description || 'תיאטרון בובות רגשי חברתי - רונית לוז';
-  const imageUrl = show.mainImg || show.presentationFormats?.[0]?.image || '/logo2.jpeg';
+  const baseTitle = show.title || 'הצגה';
+  const seoSuffix = (() => {
+    if (baseTitle.length > 36) return '';
+    if (show.kind === 'workshop' || baseTitle.includes('סדנא') || baseTitle.includes('השתלמות')) {
+      return 'סדנת בובותרפיה';
+    }
+    if (baseTitle.includes('שואה')) return 'הצגה מרגשת ליום השואה';
+    if (baseTitle.includes('כיתה א')) return 'הצגת בובות והכנה לכיתה א׳';
+    if (show.category === 'kids') return 'הצגת תיאטרון בובות לילדים';
+    if (show.category === 'youth') return 'הצגה והרצאה לבני נוער';
+    if (show.category === 'adults') return 'מופע תיאטרון בובות למבוגרים וגיל שלישי';
+    return 'תיאטרון בובות';
+  })();
+  const title = seoSuffix ? `${baseTitle} — ${seoSuffix}` : baseTitle;
+  const rawDesc = [show.description, show.audience].filter(Boolean).join(' — ');
+  const description =
+    stripHtmlAndClamp(rawDesc, 158) || 'הצגת תיאטרון בובות רגשי-חברתי מבית תיאטרונית — רונית לוז.';
+  const imageUrl = show.mainImg || show.presentationFormats?.[0]?.image || DEFAULT_OG_IMAGE;
+  const canonical = `/show/${encodeURIComponent(id)}`;
 
   return {
     title,
     description,
-    openGraph: { title, description, images: [imageUrl] },
+    alternates: { canonical },
+    openGraph: {
+      title: `${title} | תיאטרונית`,
+      description,
+      url: canonical,
+      images: [{ url: imageUrl, alt: baseTitle }],
+      type: 'article',
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: `${title} | תיאטרונית`,
+      description,
+      images: [imageUrl],
+    },
   };
 }
 
@@ -57,11 +100,7 @@ export default async function ShowPage({ params }) {
   const show = await getShowById(id);
 
   if (!show) {
-    return (
-      <main className="div_presentation">
-        <p style={{ textAlign: 'center', marginTop: '3rem' }}>הצגה לא נמצאה</p>
-      </main>
-    );
+    notFound();
   }
 
   const formats = show.presentationFormats || [];
@@ -84,15 +123,25 @@ export default async function ShowPage({ params }) {
   const categoryLabel = CATEGORY_LABEL[show.category] || show.category;
   const L = show.labels || {};
 
+  const breadcrumbs = [
+    { name: 'דף הבית', href: '/' },
+    { name: 'הסדנאות וההצגות', href: '/#shows-grid' },
+    { name: show.title, href: `/show/${show.id}` },
+  ];
+
   return (
     <main className="div_presentation">
+      <JsonLd data={buildBreadcrumbJsonLd(breadcrumbs)} />
+      <JsonLd data={buildShowJsonLd(show)} />
+
+      <Breadcrumbs items={breadcrumbs} />
 
       <section className="show-hero">
-        <ScrollReveal variant="slide-right" className="show-hero-text">
+        <ScrollReveal immediate variant="slide-right" className="show-hero-text">
           <span className="show-eyebrow">
             {show.priority === 'featured'
               ? (L.heroEyebrowFeatured || 'ההצגה המועברת ביותר')
-              : (L.heroEyebrowDefault || 'הצגה / סדנא')}
+              : (L.heroEyebrowDefault || (isWorkshop ? 'סדנא' : 'הצגה / סדנא'))}
           </span>
 
           <h1 className="presentation-page-title">{show.title}</h1>
@@ -102,10 +151,12 @@ export default async function ShowPage({ params }) {
           )}
 
           <div className="show-meta">
-            <span className="show-meta-chip">
-              <IconTag />
-              <span>{categoryLabel}</span>
-            </span>
+            {categoryLabel && (
+              <span className="show-meta-chip">
+                <IconTag />
+                <span>{categoryLabel}</span>
+              </span>
+            )}
             {show.audience && (
               <span className="show-meta-chip">
                 <IconAudience />
@@ -127,16 +178,17 @@ export default async function ShowPage({ params }) {
         </ScrollReveal>
 
         {hasFormats ? (
-          <ScrollReveal variant="slide-left" className="show-hero-formats" delay={120}>
+          <ScrollReveal immediate variant="slide-left" className="show-hero-formats">
             <span className="show-hero-formats-label">{L.formatsLabel || 'שתי מתכונות הצגה'}</span>
             {formats.slice(0, 2).map((f, i) => (
               <div key={i} className="show-format-card">
                 <div className="show-format-card-img">
                   <Image
                     src={f.image}
-                    alt={f.caption || `מתכונת ${i + 1}`}
+                    alt={f.caption || `${show.title} — מתכונת ${i + 1}`}
                     width={320}
                     height={320}
+                    priority={i === 0}
                   />
                 </div>
                 {f.caption && (
@@ -146,7 +198,7 @@ export default async function ShowPage({ params }) {
             ))}
           </ScrollReveal>
         ) : (
-          <ScrollReveal variant="slide-left" className="show-hero-media" delay={120}>
+          <ScrollReveal immediate variant="slide-left" className="show-hero-media">
             {heroImage && (
               <Image
                 src={heroImage}
@@ -163,12 +215,12 @@ export default async function ShowPage({ params }) {
       {trailers.length > 0 && (
         <ScrollReveal variant="fade">
           <div className="div_trailer">
-            {trailers.map((youtubeId) => (
+            {trailers.map((youtubeId, i) => (
               <iframe
                 key={youtubeId}
                 className="vidue_iframe"
                 src={`https://www.youtube.com/embed/${youtubeId}`}
-                title="טריילר ההצגה"
+                title={`טריילר ${show.title}${trailers.length > 1 ? ` (${i + 1})` : ''}`}
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                 allowFullScreen
                 loading="lazy"
@@ -264,7 +316,7 @@ export default async function ShowPage({ params }) {
       {show.gallery && show.gallery.length > 0 && (
         <ScrollReveal className="section-centered">
           <h3 className="gallery-title">{L.galleryTitle || 'גלריית תמונות'}</h3>
-          <Gallery images={show.gallery} />
+          <Gallery images={show.gallery} title={show.title} />
         </ScrollReveal>
       )}
     </main>

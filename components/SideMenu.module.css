@@ -74,6 +74,17 @@
   transform: scale(0.98);
 }
 
+.linkActive {
+  background: var(--c-accent-50);
+  color: var(--c-accent-700);
+}
+
+.subLinkActive {
+  background: var(--c-accent-50);
+  color: var(--c-accent-700);
+  font-weight: var(--fw-semibold);
+}
+
 /* ——— Accordion button ——— */
 
 .accordionBtn {

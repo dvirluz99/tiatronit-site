@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import dynamic from 'next/dynamic';
+import { notFound } from 'next/navigation';
 import {
   getCategoryById,
   getAllCategories,
@@ -9,6 +10,14 @@ import {
   getCustomerClips,
 } from '../../../lib/data';
 import ScrollReveal from '../../../components/ScrollReveal';
+import Breadcrumbs from '../../../components/Breadcrumbs';
+import JsonLd from '../../../components/JsonLd';
+import {
+  DEFAULT_OG_IMAGE,
+  stripHtmlAndClamp,
+  buildBreadcrumbJsonLd,
+  buildCategoryJsonLd,
+} from '../../../lib/seo';
 
 const Gallery = dynamic(() => import('../../../components/Gallery'));
 const ShowRecommendations = dynamic(() => import('../../../components/ShowRecommendations'));
@@ -22,14 +31,36 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }) {
   const { id } = await params;
   const category = await getCategoryById(id);
-  if (!category) return { title: 'קטגוריה לא נמצאה' };
+
+  if (!category) {
+    return {
+      title: 'קטגוריה לא נמצאה',
+      robots: { index: false, follow: true },
+    };
+  }
+
+  const title = category.title || 'קטגוריה';
+  const description =
+    stripHtmlAndClamp(category.description || category.extendedHtml, 158) ||
+    `${title} — הצגות וסדנאות בובותרפיה מבית תיאטרונית, רונית לוז.`;
+  const imageUrl = category.mainImg || DEFAULT_OG_IMAGE;
+  const canonical = `/category/${encodeURIComponent(id)}`;
+
   return {
-    title: category.title || 'קטגוריה',
-    description: category.description || 'תיאטרון בובות רגשי חברתי - רונית לוז',
+    title,
+    description,
+    alternates: { canonical },
     openGraph: {
-      title: category.title,
-      description: category.description,
-      images: [category.mainImg || '/logo2.jpeg'],
+      title: `${title} | תיאטרונית`,
+      description,
+      url: canonical,
+      images: [{ url: imageUrl, alt: title }],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: `${title} | תיאטרונית`,
+      description,
+      images: [imageUrl],
     },
   };
 }
@@ -45,11 +76,7 @@ export default async function CategoryPage({ params }) {
   ]);
 
   if (!category) {
-    return (
-      <main className="continer_main_for_home">
-        <p style={{ textAlign: 'center', marginTop: '3rem' }}>קטגוריה לא נמצאה</p>
-      </main>
-    );
+    notFound();
   }
 
   const itemIds = Array.isArray(category.itemIds) ? category.itemIds : [];
@@ -66,10 +93,21 @@ export default async function CategoryPage({ params }) {
     : [];
   const L = category.labels || {};
 
+  const breadcrumbs = [
+    { name: 'דף הבית', href: '/' },
+    { name: 'הסדנאות וההצגות', href: '/#shows-grid' },
+    { name: category.title, href: `/category/${category.id}` },
+  ];
+
   return (
     <main className="page-shell">
+      <JsonLd data={buildBreadcrumbJsonLd(breadcrumbs)} />
+      <JsonLd data={buildCategoryJsonLd(category, items)} />
+
+      <Breadcrumbs items={breadcrumbs} />
+
       <section className="cards-section">
-        <ScrollReveal variant="fade" className="collection-header-wrapper">
+        <ScrollReveal immediate variant="fade" className="collection-header-wrapper">
           <span className="cards-eyebrow">{L.eyebrow || 'קטגוריה'}</span>
           <h1 className="collection-title">{category.title}</h1>
           {category.description && (
@@ -78,9 +116,6 @@ export default async function CategoryPage({ params }) {
         </ScrollReveal>
       </section>
 
-      {/* 1. Items grid — hoisted up so the visitor immediately sees what's
-             inside the category. This is section #1 per the requirement that
-             the contained shows must not get buried. */}
       {items.length > 0 && (
         <section className="cards-section">
           <ScrollReveal className="cards-section-header" variant="fade">
@@ -127,12 +162,12 @@ export default async function CategoryPage({ params }) {
           <ScrollReveal>
             <h2 className="collection-section-title">{L.trailersTitle || 'טריילרים'}</h2>
             <div className="div_trailer">
-              {trailers.map((youtubeId) => (
+              {trailers.map((youtubeId, i) => (
                 <iframe
                   key={youtubeId}
                   className="vidue_iframe"
                   src={`https://www.youtube.com/embed/${youtubeId}`}
-                  title="טריילר"
+                  title={`טריילר ${category.title}${trailers.length > 1 ? ` (${i + 1})` : ''}`}
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                   allowFullScreen
                   loading="lazy"
@@ -169,10 +204,16 @@ export default async function CategoryPage({ params }) {
         <section className="cards-section section-centered">
           <ScrollReveal>
             <h2 className="gallery-title">{L.galleryTitle || 'גלריית תמונות'}</h2>
-            <Gallery images={gallery} />
+            <Gallery images={gallery} title={category.title} />
           </ScrollReveal>
         </section>
       )}
+
+      <div className="bottom-cta">
+        <Link href="/contact" className="cta-button-large">
+          רוצים להזמין מתוך הקטגוריה? צרו קשר
+        </Link>
+      </div>
     </main>
   );
 }
