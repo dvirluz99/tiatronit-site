@@ -164,6 +164,7 @@
 .div_card:hover figure {
   transform: translateY(-6px);
   box-shadow: var(--shadow-lg);
+  border-color: var(--c-accent-300);
 }
 
 .div_card figure img {

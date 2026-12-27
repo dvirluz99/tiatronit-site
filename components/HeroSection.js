@@ -62,14 +62,23 @@ export default function HeroSection() {
 
       <ScrollReveal immediate className={styles.stats}>
         <div className={styles.stat}>
+          <span className={styles.statIcon} aria-hidden="true">
+            <i className="fas fa-theater-masks"></i>
+          </span>
           <div className={styles.statNumber}>+15</div>
           <div className={styles.statLabel}>הצגות וסדנאות</div>
         </div>
         <div className={styles.stat}>
+          <span className={styles.statIcon} aria-hidden="true">
+            <i className="fas fa-heart"></i>
+          </span>
           <div className={styles.statNumber}>+20</div>
           <div className={styles.statLabel}>המלצות מקצועיות</div>
         </div>
         <div className={styles.stat}>
+          <span className={styles.statIcon} aria-hidden="true">
+            <i className="fas fa-users"></i>
+          </span>
           <div className={styles.statNumber}>כל הגילאים</div>
           <div className={styles.statLabel}>מילדים עד הגיל השלישי</div>
         </div>

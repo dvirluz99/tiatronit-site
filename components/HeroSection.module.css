@@ -7,10 +7,10 @@
   width: 100%;
   max-width: var(--content-max);
   margin-inline: auto;
-  padding: clamp(2rem, 3vw + 1rem, 4.5rem) var(--content-pad) var(--section-gap);
+  padding: clamp(1.5rem, 2.5vw + 0.5rem, 3.25rem) var(--content-pad) clamp(2rem, 3vw, 3.5rem);
   display: grid;
   grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.95fr);
-  gap: clamp(2rem, 4vw, 4rem);
+  gap: clamp(1.75rem, 3.5vw, 3.5rem);
   align-items: center;
   overflow: clip;
 }
@@ -269,19 +269,35 @@
 /* ——— Stats strip (below the grid) ——— */
 .stats {
   grid-column: 1 / -1;
-  margin-top: clamp(2rem, 4vw, 4rem);
+  margin-top: clamp(1rem, 2vw, 2rem);
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--sp-6);
-  padding: var(--sp-6) var(--sp-8);
+  padding: var(--sp-5) var(--sp-8);
   background: var(--c-surface);
-  border-radius: var(--r-lg);
+  border-radius: var(--r-xl);
   border: 1px solid var(--c-border);
   box-shadow: var(--shadow-sm);
 }
 
 .stat {
   text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.statIcon {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--c-accent-50);
+  color: var(--c-accent-500);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.95rem;
+  margin-bottom: var(--sp-2);
 }
 
 .statNumber {
@@ -392,6 +408,12 @@
   .statLabel {
     font-size: 0.72rem;
     margin-top: var(--sp-1);
+  }
+  .statIcon {
+    width: 30px;
+    height: 30px;
+    font-size: 0.8rem;
+    margin-bottom: var(--sp-1);
   }
   .mediaBadge {
     bottom: 0.75rem;

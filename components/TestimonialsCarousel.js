@@ -220,6 +220,13 @@ export default function TestimonialsCarousel({
           ))}
         </div>
       )}
+
+      <div className="carousel-all-wrap">
+        <Link href="/testimonials" className="carousel-all-link">
+          <span>לכל ההמלצות החמות</span>
+          <i className="fas fa-arrow-left" aria-hidden="true"></i>
+        </Link>
+      </div>
     </section>
   );
 }

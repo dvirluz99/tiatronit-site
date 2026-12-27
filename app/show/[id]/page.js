@@ -14,6 +14,7 @@ import ScrollReveal from '../../../components/ScrollReveal';
 import Breadcrumbs from '../../../components/Breadcrumbs';
 import JsonLd from '../../../components/JsonLd';
 import {
+  CONTACT,
   DEFAULT_OG_IMAGE,
   stripHtmlAndClamp,
   buildBreadcrumbJsonLd,
@@ -319,6 +320,28 @@ export default async function ShowPage({ params }) {
           <Gallery images={show.gallery} title={show.title} />
         </ScrollReveal>
       )}
+
+      <ScrollReveal as="section" className="show-booking-banner" variant="fade">
+        <h2>רוצים להזמין את &ldquo;{show.title}&rdquo;?</h2>
+        <p>
+          דברו ישירות עם רונית לוז לתיאום מועד, התאמה לקהל היעד ופרטים נוספים — בפריסה ארצית.
+        </p>
+        <div className="show-booking-actions">
+          <a
+            href={`https://wa.me/972542043429?text=${encodeURIComponent(`שלום רונית, אשמח לפרטים והזמנה לגבי "${show.title}"`)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="show-booking-whatsapp"
+          >
+            <i className="fab fa-whatsapp" aria-hidden="true"></i>
+            <span>שליחת הודעה בוואטסאפ</span>
+          </a>
+          <a href={CONTACT.phoneHref} className="show-booking-phone">
+            <i className="fas fa-phone" aria-hidden="true"></i>
+            <span>{CONTACT.phoneDisplay}</span>
+          </a>
+        </div>
+      </ScrollReveal>
     </main>
   );
 }

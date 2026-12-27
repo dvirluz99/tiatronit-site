@@ -74,9 +74,26 @@
 }
 
 .contact-card i {
-  font-size: 2.2rem;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.75rem;
   margin-bottom: var(--sp-2);
+  background: var(--c-bg);
+  transition: transform var(--dur-base) var(--ease-spring);
 }
+
+.contact-card:hover i {
+  transform: scale(1.08);
+}
+
+.contact-card.whatsapp i { background: rgba(31, 181, 96, 0.12); }
+.contact-card.phone i    { background: var(--c-primary-100); }
+.contact-card.email i    { background: rgba(206, 75, 63, 0.11); }
+.contact-card.facebook i { background: rgba(24, 105, 219, 0.11); }
 
 .contact-card h2,
 .contact-card h3 {
@@ -699,6 +716,9 @@
   }
   .about-image-container {
     max-width: 320px;
+  }
+  .about-image-container::before {
+    display: none;
   }
   .cta-button-large {
     width: 100%;

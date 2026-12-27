@@ -260,6 +260,37 @@
   background: var(--c-accent-500, var(--c-accent-400));
 }
 
+.carousel-all-wrap {
+  margin-top: var(--sp-6);
+}
+
+.carousel-all-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: 0.6rem 1.4rem;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--c-border-strong);
+  background: var(--c-surface);
+  color: var(--c-primary-800);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  text-decoration: none;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+
+.carousel-all-link:hover,
+.carousel-all-link:focus-visible {
+  background: var(--c-primary-700);
+  border-color: var(--c-primary-700);
+  color: #fff;
+  transform: translateY(-2px);
+}
+
 /* ——— Mobile ——— */
 @media (max-width: 768px) {
   .carousel-deck {
@@ -283,10 +314,16 @@
   .carousel-title {
     font-size: var(--fs-2xl);
   }
+  .carousel-container {
+    gap: var(--sp-2);
+  }
   .carousel-btn {
-    width: 40px;
-    height: 40px;
-    font-size: 1rem;
+    width: 36px;
+    height: 36px;
+    font-size: 0.9rem;
+  }
+  .carousel-card {
+    padding: var(--sp-5) var(--sp-4);
   }
 }
 

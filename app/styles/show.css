@@ -72,12 +72,13 @@
   position: relative;
   z-index: 1;
   aspect-ratio: 1 / 1;
-  max-width: 320px;
+  max-width: 390px;
   width: 100%;
   margin-inline: auto;
   border-radius: var(--r-xl);
   overflow: hidden;
   box-shadow: var(--shadow-xl);
+  border: 3px solid var(--c-surface);
   transform: rotate(-1deg);
   transition: transform var(--dur-slow) var(--ease-gentle);
 }
@@ -605,6 +606,89 @@
    the title's intrinsic width — so the parent must center the inline block. */
 .section-centered {
   text-align: center;
+}
+
+/* ——— Warm booking banner at bottom of show page ——— */
+.show-booking-banner {
+  background: linear-gradient(135deg, var(--c-primary-800) 0%, var(--c-primary-900) 100%);
+  color: var(--c-text-inverse);
+  border-radius: var(--r-xl);
+  padding: clamp(2rem, 4vw, 3.25rem) clamp(1.5rem, 3.5vw, 3rem);
+  text-align: center;
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-3);
+  position: relative;
+  overflow: hidden;
+}
+
+.show-booking-banner h2 {
+  font-family: var(--font-serif);
+  font-size: var(--fs-2xl);
+  font-weight: var(--fw-bold);
+  color: #fff;
+  margin: 0;
+  line-height: var(--lh-snug);
+}
+
+.show-booking-banner p {
+  font-size: var(--fs-base);
+  color: rgba(251, 247, 240, 0.85);
+  max-width: 50ch;
+  margin: 0;
+  line-height: var(--lh-relaxed);
+}
+
+.show-booking-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--sp-3);
+  margin-top: var(--sp-3);
+}
+
+.show-booking-whatsapp {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: 0.85rem 1.8rem;
+  background: #1B9E52;
+  color: #fff;
+  border-radius: var(--r-pill);
+  font-weight: var(--fw-semibold);
+  font-size: var(--fs-base);
+  text-decoration: none;
+  box-shadow: 0 10px 24px rgba(27, 158, 82, 0.3);
+  transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-fast);
+}
+
+.show-booking-whatsapp:hover {
+  background: #168544;
+  color: #fff;
+  transform: translateY(-2px);
+}
+
+.show-booking-phone {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: 0.85rem 1.6rem;
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: var(--r-pill);
+  font-weight: var(--fw-semibold);
+  font-size: var(--fs-base);
+  text-decoration: none;
+  transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-fast);
+}
+
+.show-booking-phone:hover {
+  background: rgba(255, 255, 255, 0.22);
+  color: #fff;
+  transform: translateY(-2px);
 }
 
 /* ——— Responsive ——— */

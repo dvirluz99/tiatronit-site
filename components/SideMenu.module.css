@@ -1,19 +1,18 @@
 /* ============================================================
-   SideMenu — refined, fully responsive, warm palette
+   SideMenu — refined, fully responsive, warm editorial drawer
    ============================================================ */
 
 .nav {
   position: fixed;
   top: 0;
   right: 0;
-  width: min(340px, 88vw);
+  width: min(350px, 90vw);
   height: 100vh;
   height: 100dvh;
   background: var(--c-surface);
   display: flex;
   flex-direction: column;
-  padding-top: calc(var(--header-h) + var(--sp-2));
-  box-shadow: -20px 0 60px rgba(12, 28, 46, 0.14);
+  box-shadow: -20px 0 60px rgba(12, 28, 46, 0.16);
   border-left: 1px solid var(--c-border);
   transform: translateX(105%);
   visibility: hidden;
@@ -21,7 +20,7 @@
   transition:
     transform var(--dur-slow) var(--ease-gentle),
     visibility var(--dur-slow) var(--ease-gentle);
-  z-index: 1001;
+  z-index: 1002;
   will-change: transform;
 }
 
@@ -31,6 +30,83 @@
   pointer-events: auto;
 }
 
+/* ——— Drawer top bar with logo + clear Close (X) button ——— */
+.drawerHeader {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: calc(var(--sp-4) + env(safe-area-inset-top, 0)) var(--sp-5) var(--sp-4);
+  background: var(--c-bg);
+  border-bottom: 1px solid var(--c-border);
+}
+
+.drawerBrand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-3);
+  text-decoration: none;
+  min-width: 0;
+}
+
+.drawerLogo {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--c-surface);
+  box-shadow: var(--shadow-sm);
+  flex-shrink: 0;
+}
+
+.drawerBrandText {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.drawerTitle {
+  font-family: var(--font-serif);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-black);
+  color: var(--c-primary-900);
+}
+
+.drawerSubtitle {
+  font-size: 0.72rem;
+  color: var(--c-text-muted);
+  font-weight: var(--fw-medium);
+}
+
+.closeBtn {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid var(--c-border-strong);
+  background: var(--c-surface);
+  color: var(--c-primary-900);
+  font-size: 1.15rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  box-shadow: var(--shadow-xs);
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+
+.closeBtn:hover,
+.closeBtn:focus-visible {
+  background: var(--c-primary-700);
+  border-color: var(--c-primary-700);
+  color: #fff;
+  transform: rotate(90deg);
+}
+
 /* Scrollable region */
 .scrollContainer {
   flex: 1;
@@ -38,30 +114,30 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
-  padding: var(--sp-3) var(--sp-5) var(--sp-6);
+  padding: var(--sp-4) var(--sp-5) var(--sp-6);
   display: flex;
   flex-direction: column;
   gap: var(--sp-1);
 }
 
-/* Pinned bottom section */
-.bottomSection {
-  flex-shrink: 0;
-  padding: var(--sp-4) var(--sp-5) calc(var(--sp-4) + env(safe-area-inset-bottom, 0));
-  background: var(--c-surface);
-  border-top: 1px solid var(--c-border);
+.sectionLabel {
+  font-size: 0.72rem;
+  font-weight: var(--fw-bold);
+  color: var(--c-text-subtle);
+  letter-spacing: var(--ls-wide);
+  padding: var(--sp-1) var(--sp-3) var(--sp-1);
 }
 
 /* ——— Links ——— */
-
 .link {
   display: flex;
   align-items: center;
+  gap: var(--sp-3);
   font-family: var(--font-sans);
-  font-size: var(--fs-lg);
+  font-size: var(--fs-base);
   font-weight: var(--fw-semibold);
   color: var(--c-primary-900);
-  padding: 0.8rem var(--sp-3);
+  padding: 0.75rem var(--sp-3);
   border-radius: var(--r-md);
   transition:
     background var(--dur-fast) var(--ease-out),
@@ -69,6 +145,14 @@
     transform var(--dur-fast) var(--ease-out);
   text-decoration: none;
   min-height: 44px;
+}
+
+.linkIcon {
+  width: 20px;
+  text-align: center;
+  font-size: 0.95rem;
+  color: var(--c-accent-500);
+  flex-shrink: 0;
 }
 
 .link:hover,
@@ -86,14 +170,7 @@
   color: var(--c-accent-700);
 }
 
-.subLinkActive {
-  background: var(--c-accent-50);
-  color: var(--c-accent-700);
-  font-weight: var(--fw-semibold);
-}
-
 /* ——— Accordion button ——— */
-
 .accordionBtn {
   position: relative;
   z-index: 2;
@@ -107,9 +184,9 @@
   text-align: start;
   font-family: var(--font-sans);
   font-weight: var(--fw-semibold);
-  font-size: var(--fs-lg);
+  font-size: var(--fs-base);
   color: var(--c-primary-900);
-  padding: 0.8rem var(--sp-3);
+  padding: 0.75rem var(--sp-3);
   border-radius: var(--r-md);
   min-height: 44px;
   transition:
@@ -118,13 +195,29 @@
 }
 
 .accordionBtn:hover,
-.accordionBtn:focus-visible {
+.accordionBtn:focus-visible,
+.accordionBtnOpen {
   background: var(--c-primary-50);
   color: var(--c-primary-700);
 }
 
+.accordionTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.countBadge {
+  font-size: 0.72rem;
+  font-weight: var(--fw-bold);
+  color: var(--c-primary-700);
+  background: var(--c-primary-100);
+  padding: 1px 7px;
+  border-radius: var(--r-pill);
+}
+
 .arrow {
-  font-size: 0.85rem;
+  font-size: 0.8rem;
   color: var(--c-text-muted);
   transition: transform var(--dur-base) var(--ease-out);
 }
@@ -134,7 +227,6 @@
 }
 
 /* ——— Submenu (CSS Grid expand) ——— */
-
 .submenu {
   display: grid;
   grid-template-rows: 0fr;
@@ -148,13 +240,16 @@
 
 .submenuContent {
   overflow: hidden;
-  padding-right: var(--sp-4);
+  padding-right: var(--sp-3);
+  border-right: 2px solid var(--c-accent-200);
+  margin-right: var(--sp-3);
+  margin-top: 2px;
 }
 
 .subLink {
   font-family: var(--font-sans);
-  font-size: var(--fs-base);
-  padding: 0.55rem var(--sp-3);
+  font-size: var(--fs-sm);
+  padding: 0.5rem var(--sp-3);
   display: flex;
   align-items: center;
   color: var(--c-text-muted);
@@ -162,7 +257,7 @@
   margin-top: 2px;
   text-decoration: none;
   transition: all var(--dur-fast) var(--ease-out);
-  min-height: 40px;
+  min-height: 38px;
   line-height: var(--lh-snug);
 }
 
@@ -172,15 +267,34 @@
   color: var(--c-accent-700);
 }
 
+.subLinkActive {
+  background: var(--c-accent-50);
+  color: var(--c-accent-700);
+  font-weight: var(--fw-semibold);
+}
+
 .divider {
   border: 0;
   border-top: 1px solid var(--c-border);
   margin: var(--sp-2) var(--sp-3);
 }
 
-/* ——— Contact button (warm accent) ——— */
+/* ——— Pinned bottom section ——— */
+.bottomSection {
+  flex-shrink: 0;
+  padding: var(--sp-4) var(--sp-5) calc(var(--sp-4) + env(safe-area-inset-bottom, 0));
+  background: var(--c-bg);
+  border-top: 1px solid var(--c-border);
+}
+
+.bottomActions {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
 
 .contactBtn {
+  flex: 1;
   background: var(--c-accent-500);
   color: var(--c-surface) !important;
   text-align: center;
@@ -198,12 +312,39 @@
 .contactBtn:focus-visible {
   background: var(--c-accent-600);
   color: var(--c-surface) !important;
+  transform: translateY(-1px);
+  box-shadow: 0 12px 24px rgba(190, 108, 64, 0.28);
+}
+
+.quickBtn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.15rem;
+  color: #fff;
+  text-decoration: none;
+  flex-shrink: 0;
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--dur-fast) var(--ease-out), opacity var(--dur-fast);
+}
+
+.quickBtn:hover {
   transform: translateY(-2px);
-  box-shadow: 0 20px 34px rgba(190, 108, 64, 0.25);
+  color: #fff;
+}
+
+.quickWhatsapp {
+  background: #1B9E52;
+}
+
+.quickPhone {
+  background: var(--c-primary-700);
 }
 
 /* ——— Backdrop ——— */
-
 .backdrop {
   position: fixed;
   top: 0;
@@ -213,7 +354,7 @@
   background: rgba(12, 28, 46, 0.5);
   backdrop-filter: blur(3px);
   -webkit-backdrop-filter: blur(3px);
-  z-index: 1000;
+  z-index: 1001;
   animation: backdropIn var(--dur-base) var(--ease-out);
 }
 
@@ -222,13 +363,11 @@
   to   { opacity: 1; }
 }
 
-/* ——— Small phones ——— */
 @media (max-width: 420px) {
   .nav {
     width: 100vw;
-    padding-top: calc(70px + var(--sp-2));
   }
   .scrollContainer {
-    padding: var(--sp-2) var(--sp-4) var(--sp-5);
+    padding: var(--sp-3) var(--sp-4) var(--sp-5);
   }
 }
