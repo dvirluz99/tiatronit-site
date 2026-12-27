@@ -237,6 +237,10 @@
     width: 200px;
     height: 200px;
   }
+  .media::before,
+  .reverse .media::before {
+    display: none;
+  }
   .title {
     font-size: var(--fs-3xl);
   }

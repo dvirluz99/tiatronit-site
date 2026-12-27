@@ -4,8 +4,9 @@
 
 /* ——— Section wrapper ——— */
 .cards-section {
+  width: 100%;
   max-width: var(--content-max);
-  margin: 0 auto;
+  margin-inline: auto;
   padding: var(--section-padding-y) var(--content-pad);
 }
 
@@ -118,42 +119,36 @@
   box-shadow: var(--shadow-sm);
 }
 
-.card-meta-tag {
-  position: absolute;
-  top: var(--sp-3);
-  right: var(--sp-3);
-  z-index: 2;
-  padding: 0.25rem 0.7rem;
-  background: rgba(255, 253, 249, 0.92);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  color: var(--c-primary-800);
-  font-size: 0.74rem;
-  font-weight: var(--fw-semibold);
-  border-radius: var(--r-pill);
-  border: 1px solid var(--c-border);
-  box-shadow: var(--shadow-xs);
-  pointer-events: none;
-}
-
 /* ——— Grid ——— */
 .continer_main_for_all {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
   gap: clamp(1rem, 2vw, 1.75rem);
   padding: 0;
+  align-items: stretch;
 }
 
 .div_card {
   position: relative;
   text-decoration: none;
   color: inherit;
-  display: block;
+  display: flex;
+  height: 100%;
+}
+
+.div_card > a {
+  display: flex;
+  width: 100%;
+  height: 100%;
 }
 
 /* figure is the card body */
 .div_card figure {
   position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
   background: var(--c-surface);
   border-radius: var(--r-lg);
   overflow: hidden;
@@ -162,30 +157,36 @@
   transition:
     transform var(--dur-base) var(--ease-out),
     box-shadow var(--dur-base) var(--ease-out);
-  text-align: start;
+  text-align: center;
   isolation: isolate;
 }
 
 .div_card:hover figure {
-  transform: translateY(-8px);
+  transform: translateY(-6px);
   box-shadow: var(--shadow-lg);
 }
 
 .div_card figure img {
   width: 100% !important;
   height: auto !important;
-  aspect-ratio: 4 / 5 !important;
+  aspect-ratio: 1 / 1 !important;
   object-fit: cover !important;
-  background-color: var(--c-primary-900);
+  object-position: center top !important;
+  background-color: var(--c-bg-subtle);
+  flex-shrink: 0;
   transition: transform var(--dur-slow) var(--ease-out);
 }
 
 .div_card:hover figure img {
-  transform: scale(1.04);
+  transform: scale(1.03);
 }
 
 .div_card figure figcaption {
-  padding: var(--sp-5) var(--sp-5) var(--sp-6);
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sp-5) var(--sp-4);
   font-family: var(--font-serif);
   font-size: var(--fs-lg);
   font-weight: var(--fw-bold);
@@ -193,23 +194,23 @@
   line-height: var(--lh-snug);
   background: var(--c-surface);
   position: relative;
+  text-align: center;
 }
 
 .div_card figure figcaption::after {
   content: '';
   position: absolute;
   bottom: 0;
-  right: var(--sp-5);
-  width: 36px;
+  left: 50%;
+  transform: translateX(-50%) scaleX(0);
+  width: 44px;
   height: 2px;
   background: var(--c-accent-400);
-  transform: scaleX(0);
-  transform-origin: right;
   transition: transform var(--dur-base) var(--ease-out);
 }
 
 .div_card:hover figure figcaption::after {
-  transform: scaleX(1);
+  transform: translateX(-50%) scaleX(1);
 }
 
 /* ——— Featured (priority) card ——— */
@@ -222,25 +223,24 @@
   background: linear-gradient(180deg, var(--c-accent-50), var(--c-surface)) !important;
   color: var(--c-accent-700) !important;
   position: relative;
-  margin-top: 18px;
+  padding-top: var(--sp-6) !important;
 }
 
 .caption-highlight::before {
-  content: "⭐  ההצגה המועברת ביותר";
+  content: "⭐ ההצגה המועברת ביותר";
   position: absolute;
-  top: -14px;
-  right: 50%;
-  transform: translateX(50%);
-  background: var(--c-accent-400);
+  top: -13px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--c-accent-500);
   color: #fff;
   font-family: var(--font-sans);
-  font-size: var(--fs-xs);
+  font-size: 0.72rem;
   font-weight: var(--fw-semibold);
-  padding: 4px 14px;
+  padding: 3px 12px;
   border-radius: var(--r-pill);
   white-space: nowrap;
   box-shadow: var(--shadow-sm);
-  letter-spacing: var(--ls-wide);
 }
 
 /* ——— Collection detail page (for backward compat, used by /collection/[id]) ——— */

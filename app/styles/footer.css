@@ -1,12 +1,13 @@
 /* ============================================================
-   Footer — warm editorial 3-column layout, tonally aligned
+   Footer — clean, symmetrical, responsive on all screens
    ============================================================ */
 
 footer.site-footer {
-  grid-area: footer;
+  width: 100%;
+  flex-shrink: 0;
   background: var(--c-bg-subtle);
   color: var(--c-text);
-  padding: clamp(2.5rem, 4vw, 3.75rem) var(--content-pad) var(--sp-6);
+  padding: clamp(2.5rem, 4vw, 3.5rem) var(--content-pad) var(--sp-8);
   margin-top: var(--section-padding-y);
   position: relative;
   border-top: 1px solid var(--c-border);
@@ -25,11 +26,12 @@ footer.site-footer::before {
 }
 
 .footer-inner {
+  width: 100%;
   max-width: var(--content-max);
-  margin: 0 auto;
+  margin-inline: auto;
   display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.9fr) minmax(0, 1fr);
-  gap: clamp(1.75rem, 3vw, 3rem);
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(2rem, 4vw, 3.5rem);
   align-items: start;
 }
 
@@ -42,8 +44,8 @@ footer.site-footer::before {
 }
 
 .footer-logo {
-  width: 48px;
-  height: 48px;
+  width: 50px;
+  height: 50px;
   border-radius: 50%;
   object-fit: cover;
   border: 2px solid var(--c-surface);
@@ -74,21 +76,25 @@ footer.site-footer::before {
   font-weight: var(--fw-bold);
   color: var(--c-primary-900);
   margin: 0 0 var(--sp-3);
+  padding-bottom: var(--sp-2);
+  border-bottom: 1px solid var(--c-border);
 }
 
 .footer-nav-list {
   list-style: none;
   padding: 0;
   margin: 0;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--sp-2) var(--sp-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
 }
 
 .footer-nav-list a {
   font-size: var(--fs-sm);
   color: var(--c-text-muted);
   text-decoration: none;
+  display: inline-block;
+  padding: 2px 0;
   transition: color var(--dur-fast) var(--ease-out);
 }
 
@@ -99,9 +105,8 @@ footer.site-footer::before {
 
 .contact-links-list {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-start;
-  align-items: center;
+  flex-direction: column;
+  align-items: flex-start;
   list-style: none;
   padding: 0;
   margin: 0;
@@ -116,33 +121,28 @@ footer.site-footer::before {
   font-size: var(--fs-sm);
   font-weight: var(--fw-medium);
   color: var(--c-text-muted);
-  background: var(--c-surface);
-  padding: 0.45rem 0.85rem;
-  border-radius: var(--r-pill);
-  border: 1px solid var(--c-border);
-  transition:
-    background var(--dur-fast) var(--ease-out),
-    color var(--dur-fast) var(--ease-out),
-    border-color var(--dur-fast) var(--ease-out),
-    transform var(--dur-fast) var(--ease-out);
+  padding: 3px 0;
+  transition: color var(--dur-fast) var(--ease-out);
 }
 
 .contact-item a:hover,
 .contact-item a:focus-visible {
-  background: var(--c-surface);
   color: var(--c-primary-900);
-  border-color: var(--c-accent-300);
-  transform: translateY(-1px);
 }
 
 .contact-item a i {
+  width: 20px;
+  text-align: center;
   font-size: 0.95rem;
   color: var(--c-accent-500);
+  flex-shrink: 0;
 }
 
 .footer-bottom {
+  width: 100%;
   max-width: var(--content-max);
-  margin: var(--sp-8) auto 0;
+  margin-top: var(--sp-8);
+  margin-inline: auto;
   padding-top: var(--sp-4);
   border-top: 1px solid var(--c-border);
   text-align: center;
@@ -150,19 +150,22 @@ footer.site-footer::before {
   color: var(--c-text-subtle);
 }
 
-@media (max-width: 860px) {
+@media (max-width: 820px) {
   .footer-inner {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--sp-6);
+  }
+  .footer-brand {
+    grid-column: 1 / -1;
   }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 520px) {
   footer.site-footer {
-    padding-bottom: 5.25rem; /* room for floating WhatsApp button */
+    padding-bottom: 5.5rem;
   }
-  .contact-item a {
-    padding: 0.45rem 0.75rem;
-    font-size: var(--fs-xs);
+  .footer-inner {
+    grid-template-columns: 1fr;
+    gap: var(--sp-6);
   }
 }
