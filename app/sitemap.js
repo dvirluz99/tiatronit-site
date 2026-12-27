@@ -18,6 +18,9 @@ export default async function sitemap() {
     { path: '/puppets', priority: 0.85, changeFrequency: 'monthly' },
     { path: '/testimonials', priority: 0.8, changeFrequency: 'weekly' },
     { path: '/contact', priority: 0.8, changeFrequency: 'monthly' },
+    { path: '/accessibility', priority: 0.3, changeFrequency: 'yearly' },
+    { path: '/privacy', priority: 0.3, changeFrequency: 'yearly' },
+    { path: '/terms', priority: 0.3, changeFrequency: 'yearly' },
   ].map(({ path, priority, changeFrequency }) => ({
     url: `${SITE_URL}${path}`,
     lastModified: currentDate,

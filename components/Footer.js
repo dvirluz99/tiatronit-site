@@ -70,7 +70,14 @@ export default function Footer() {
       </div>
 
       <div className="footer-bottom">
-        <p>© {year} תיאטרונית — רונית לוז. כל הזכויות שמורות.</p>
+        <nav className="footer-legal-links" aria-label="מידע משפטי ונגישות">
+          <Link href="/accessibility">הצהרת נגישות</Link>
+          <span aria-hidden="true">·</span>
+          <Link href="/privacy">מדיניות פרטיות</Link>
+          <span aria-hidden="true">·</span>
+          <Link href="/terms">תנאי שימוש</Link>
+        </nav>
+        <p className="footer-copyright">© {year} תיאטרונית — רונית לוז. כל הזכויות שמורות.</p>
       </div>
     </footer>
   );

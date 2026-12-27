@@ -7,9 +7,12 @@ import './styles/show.css';
 import './styles/pages.css';
 import './styles/footer.css';
 import './styles/carousel.css';
+import './styles/accessibility.css';
 import Header from '../components/Header.js';
 import Footer from '../components/Footer.js';
 import FloatingWhatsApp from '../components/FloatingWhatsApp.js';
+import AccessibilityWidget from '../components/AccessibilityWidget.js';
+import CookieBanner from '../components/CookieBanner.js';
 import JsonLd from '../components/JsonLd.js';
 import { getHomePageStructure, getAllShows, getAllCategories } from '../lib/data';
 import {
@@ -117,6 +120,9 @@ export default async function RootLayout({ children }) {
         />
       </head>
       <body>
+        <a href="#main-content" className="skip-to-content">
+          דלג לתוכן הראשי
+        </a>
         <JsonLd data={buildOrganizationJsonLd()} />
         <Header
           homePageStructure={homePageStructure}
@@ -124,10 +130,14 @@ export default async function RootLayout({ children }) {
           categories={categories}
         />
 
-        {children}
+        <div id="main-content" tabIndex={-1} className="main-focus-wrapper">
+          {children}
+        </div>
 
         <Footer />
         <FloatingWhatsApp />
+        <AccessibilityWidget />
+        <CookieBanner />
       </body>
     </html>
   );
